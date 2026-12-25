@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" data-fan-state="off">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MOTIVE — Live Edge AI 3D Motor Command Studio</title>
+  <meta name="description" content="Full-bleed reactive 3D digital twin fan studio powered by on-device ESP32 Edge Impulse spectral FFT inference.">
+  <meta name="theme-color" content="#111113">
+  <link rel="canonical" href="https://motive.flowkraft.xyz/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MOTIVE — Live Edge AI 3D Motor Command Studio">
+  <meta property="og:description" content="On-device ESP32 spectral FFT inference with full-screen reactive 3D digital twin telemetry.">
+  <meta property="og:url" content="https://motive.flowkraft.xyz/">
+  <meta property="og:image" content="https://motive.flowkraft.xyz/favicon.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="/css/style.css?v=5">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "MOTIVE Predictive Maintenance Studio",
+        "applicationCategory": "IndustrialEngineeringApplication",
+        "operatingSystem": "Web, Embedded ESP32",
+        "description": "Real-time Edge AI predictive maintenance system for AC fan motors using ADXL345, SCT-013, and DS18B20."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://motive.flowkraft.xyz/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="dark" data-fan-state="off">
+  <a class="skip-link" href="#analytics-sheet">Skip to telemetry analytics</a>
+  <div class="reactive-atmosphere" aria-hidden="true"></div>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ====================================================================== -->
+  <!-- FLOATING LIQUID-GLASS ICON BUBBLE HEADER (ZERO SIDEBAR)                -->
+  <!-- ====================================================================== -->
+  <header class="floating-header">
+    <!-- Left Bubble: Brand + Multi-Node Selector + Live LWT Status -->
+    <div class="bubble-cluster">
+      <a href="/" class="brand-bubble">
+        <img src="/favicon.svg" alt="MOTIVE brand mark" class="brand-mark">
+        <span class="brand-name" style="font-size:14.5px;">MOTIVE</span>
+      </a>
+      <span class="bubble-divider" aria-hidden="true"></span>
+      <select id="node-select" aria-label="Select ESP32 motor node" style="display:none;height:34px;padding:0 12px;border-radius:999px;background:var(--gray-3);border:1px solid var(--gray-6);color:var(--gray-12);font-size:12px;font-weight:600;cursor:pointer;"></select>
+      <a id="bind-node-cta" href="/settings" class="bubble-status-chip" style="display:none;color:var(--blue-11);">
+        <span>+ Bind ESP32 MAC</span>
+      </a>
+      <div id="lwt-status-pill" class="bubble-status-chip" title="ESP32 MQTT Last Will & Testament (LWT) connection status">
+        <span id="esp-status-dot" class="status-dot"></span>
+        <span id="esp-status-text">Offline · LWT</span>
+      </div>
+    </div>
+
+    <!-- Center Bubble Dock: Clean Icon Bubbles -->
+    <nav class="bubble-cluster" aria-label="Primary navigation">
+      <a href="/" class="nav-bubble active" aria-current="page" data-tip="Live 3D Studio" aria-label="Live 3D Studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+      </a>
+      <a href="/history" class="nav-bubble" data-tip="Telemetry History" aria-label="Telemetry History">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6M6 20V10M18 20V4"></path></svg>
+      </a>
+      <a href="/settings" class="nav-bubble" data-tip="Node Settings" aria-label="Node Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </a>
+      <a href="/privacy" class="nav-bubble" data-tip="Privacy & Governance" aria-label="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      </a>
+    </nav>
+
+    <!-- Right Bubble Cluster: Quick Action Icons -->
+    <div class="bubble-cluster">
+      <a href="/api/v1/telemetry/export.csv" class="nav-bubble" data-tip="Export CSV" aria-label="Export telemetry CSV">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </a>
+      <button type="button" id="theme-toggle-btn" class="nav-bubble" data-tip="Switch Theme" aria-label="Switch light or dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+      <span class="bubble-divider" aria-hidden="true"></span>
+      <span id="sidebar-user-avatar" class="user-avatar" title="Signed-in operator">A</span>
+      <button type="button" id="sidebar-logout-btn" class="nav-bubble danger" data-tip="Sign Out" aria-label="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="cinema-dashboard-page">
+    <!-- ==================================================================== -->
+    <!-- LAYER 1: FIXED FULL-SCREEN 3D FAN STAGE (ZOOMS OUT & SHRINKS ON SCROLL) -->
+    <!-- ==================================================================== -->
+    <div class="hero-3d-viewport">
+      <div id="hero-3d-frame" class="hero-3d-frame">
+        <div id="dashboard-3d-stage" aria-label="Interactive 3D table fan digital twin"></div>
+      </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- LAYER 2: 100vh FULL-VIEWPORT FLOATING STATS HUD AROUND THE 3D FAN     -->
+    <!-- ==================================================================== -->
+    <section id="hero-hud-layer" class="hero-hud-layer" aria-label="Live fan telemetry overview">
+      <!-- Left Floating HUD Column: Diagnosis Hero + Live Sensor Stack -->
+      <div class="hud-column-left">
+        <div class="liquid-glass reactive-card hud-pod">
+          <div class="hero-diagnosis-kicker">
+            <span class="kinetic-dot"></span>
+            <span id="kpi-health-chip">STANDBY</span>
+            <span class="mono" style="margin-left:auto;" id="kpi-confidence">0.0%</span>
+          </div>
+          <h1 id="kpi-status" class="hero-diagnosis-title">Standby (Off)</h1>
+          <p id="hero-alert-text" class="hero-diagnosis-sub">On-device ESP32 Edge Impulse int8 classifier ready. Drag the 3D motor to inspect from any angle.</p>
+          <div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="kpi-speed-chip" class="kpi-chip state-chip mono">SPEED 0</span>
+            <span id="hud-mode-label" class="kpi-chip mono">~0 RPM</span>
+          </div>
+        </div>
+
+        <div class="liquid-glass reactive-card hud-pod hero-stat-stack">
+          <div class="hero-stat-row">
+            <div>
+              <div class="hero-stat-name">Vibration RMS</div>
+              <div class="hero-stat-meta mono">Peak <span id="kpi-vib-peak">0.24 m/s²</span></div>
+            </div>
+            <div class="hero-stat-num mono"><span id="kpi-vib">0.08</span><span class="unit">m/s²</span></div>
+          </div>
+
+          <div class="hero-stat-row">
+            <div>
+              <div class="hero-stat-name">AC Load Current</div>
+              <div class="hero-stat-meta mono">Power <span id="kpi-power">0.0 W</span></div>
+            </div>
+            <div class="hero-stat-num mono"><span id="kpi-current">0.000</span><span class="unit">A</span></div>
+          </div>
+
+          <div class="hero-stat-row">
+            <div>
+              <div class="hero-stat-name">Motor Housing</div>
+              <div class="hero-stat-meta mono" id="kpi-temp-state">Nominal (&lt;45°C)</div>
+            </div>
+            <div class="hero-stat-num mono"><span id="kpi-temp">27.4</span><span class="unit">°C</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Floating HUD Column: Motor Health Score + AI Softmax Probabilities + Edge Profiler -->
+      <div class="hud-column-right">
+        <div class="liquid-glass reactive-card hud-pod">
+          <!-- Motor Health Score & Sudden-Death Risk Index -->
+          <div class="health-score-block">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span class="kpi-label">Motor Health Index</span>
+              <span id="health-risk-badge" class="badge badge-off mono">STANDBY</span>
+            </div>
+            <div class="health-score-top">
+              <div id="health-score-val" class="health-score-num standby mono">--%</div>
+              <div style="text-align:right;font-size:11px;color:var(--gray-11);">
+                <div>Failure Risk</div>
+                <strong id="failure-risk-val" class="mono" style="color:var(--gray-12);">0%</strong>
+              </div>
+            </div>
+            <div class="health-meter-track">
+              <div id="health-meter-fill" class="health-meter-fill" style="width:0%;"></div>
+            </div>
+            <div class="health-subfactors mono">
+              <div class="health-factor-pill"><span>Mech</span><strong id="sub-mech">--</strong></div>
+              <div class="health-factor-pill"><span>Elec</span><strong id="sub-elec">--</strong></div>
+              <div class="health-factor-pill"><span>Therm</span><strong id="sub-therm">--</strong></div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span class="kpi-label">Edge AI Probabilities</span>
+            <span class="kpi-chip mono">int8 EON</span>
+          </div>
+
+          <div class="score-list">
+            <div>
+              <div class="score-row-top">
+                <span class="score-name">Normal_Running</span>
+                <span id="score-running-txt" class="score-pct mono">0.0%</span>
+              </div>
+              <div class="score-track"><div id="score-running-bar" class="score-fill normal"></div></div>
+            </div>
+
+            <div>
+              <div class="score-row-top">
+                <span class="score-name">Normal_Off</span>
+                <span id="score-off-txt" class="score-pct mono">100.0%</span>
+              </div>
+              <div class="score-track"><div id="score-off-bar" class="score-fill off" style="width:100%;"></div></div>
+            </div>
+
+            <div>
+              <div class="score-row-top">
+                <span class="score-name">Fault_Unbalance</span>
+                <span id="score-unbalance-txt" class="score-pct mono">0.0%</span>
+              </div>
+              <div class="score-track"><div id="score-unbalance-bar" class="score-fill unbalance"></div></div>
+            </div>
+
+            <div>
+              <div class="score-row-top">
+                <span class="score-name">Fault_Obstruction</span>
+                <span id="score-obstruction-txt" class="score-pct mono">0.0%</span>
+              </div>
+              <div class="score-track"><div id="score-obstruction-bar" class="score-fill obstruction"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="liquid-glass reactive-card hud-pod" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="kpi-label">ESP32 Profiler</span>
+            <span id="hud-physics-label" class="mono" style="font-size:11px;color:var(--gray-11);">Airflow: Idle</span>
+          </div>
+
+          <div class="edge-metrics-grid">
+            <div class="edge-mini-box">
+              <div class="edge-mini-label">DSP</div>
+              <div id="prof-dsp" class="edge-mini-val mono">36 ms</div>
+            </div>
+            <div class="edge-mini-box">
+              <div class="edge-mini-label">NN</div>
+              <div id="prof-nn" class="edge-mini-val mono">2 ms</div>
+            </div>
+            <div class="edge-mini-box">
+              <div class="edge-mini-label">Rate</div>
+              <div id="prof-hz" class="edge-mini-val mono">84.4 Hz</div>
+            </div>
+          </div>
+
+          <div class="camera-presets" style="justify-content:space-between;">
+            <button type="button" class="preset-btn active" data-cam="iso">Iso</button>
+            <button type="button" class="preset-btn" data-cam="front">Front</button>
+            <button type="button" class="preset-btn" data-cam="rear">Rear</button>
+            <button type="button" class="preset-btn" data-cam="motor">Motor</button>
+            <button type="button" id="twin-pause-btn" class="preset-btn" aria-pressed="false">Pause</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Floating Dock: Conditional Simulator (only when ON in Settings) + Scroll Trigger -->
+      <div class="hero-bottom-dock">
+        <div id="sim-deck-container" class="sim-deck" style="display:none;" role="group" aria-label="Interactive simulation demo controls">
+          <button type="button" class="sim-pill active" data-sim="live">Live ESP32</button>
+          <button type="button" class="sim-pill" data-sim="off">Off</button>
+          <button type="button" class="sim-pill" data-sim="s1">Speed 1</button>
+          <button type="button" class="sim-pill" data-sim="s2">Speed 2</button>
+          <button type="button" class="sim-pill" data-sim="s3">Speed 3</button>
+          <button type="button" class="sim-pill danger" data-sim="unbalance">Unbalance</button>
+          <button type="button" class="sim-pill warning" data-sim="obstruction">Obstruction</button>
+          <button type="button" class="sim-pill danger" data-sim="overheat">Overheat</button>
+        </div>
+
+        <button type="button" id="scroll-to-analytics-btn" class="scroll-cue-btn" style="margin-left:auto;">
+          <span>Telemetry &amp; Logs</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- LAYER 3: RISING ANALYTICS & TELEMETRY TABLE SHEET (REVEALS ON SCROLL) -->
+    <!-- ==================================================================== -->
+    <main id="analytics-sheet" class="analytics-sheet-wrap">
+      <div class="liquid-glass reactive-card sheet-glass-shell">
+        <!-- Compact Live Summary Strip + Back-to-3D Button -->
+        <div class="sheet-mini-bar">
+          <div class="sheet-mini-metrics">
+            <span style="display:inline-flex;align-items:center;gap:8px;">
+              <span class="kinetic-dot"></span>
+              <strong id="mini-status">Standby (Off)</strong>
+            </span>
+            <span>Vib <strong id="mini-vib" class="mono">0.08 m/s²</strong></span>
+            <span>Load <strong id="mini-curr" class="mono">0.000 A</strong></span>
+            <span>Temp <strong id="mini-temp" class="mono">27.4 °C</strong></span>
+            <span>Health <strong id="mini-health" class="mono">--%</strong></span>
+            <span id="mini-speed" class="kpi-chip state-chip mono">SPEED 0</span>
+          </div>
+
+          <button type="button" id="scroll-to-top-btn" class="liquid-btn" style="height:34px;font-size:12px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <span>Expand 3D Fan</span>
+          </button>
+        </div>
+
+        <!-- Reactive Alert Banner inside Sheet when Fault Active -->
+        <section id="reactive-alert-banner" class="reactive-alert-banner" role="alert" aria-live="assertive">
+          <div class="alert-banner-left">
+            <span class="alert-badge-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </span>
+            <div>
+              <div id="alert-banner-title" class="alert-banner-title">Predictive Maintenance Alert</div>
+              <div id="alert-banner-msg" class="alert-banner-msg">Inspect motor assembly immediately.</div>
+            </div>
+          </div>
+          <span id="alert-banner-chip" class="badge badge-unbalance mono">CRITICAL</span>
+        </section>
+
+        <!-- Dedicated Motor Health & Sudden-Death Prognostics Section -->
+        <section class="prognostics-grid" aria-label="Motor health trend and fault frequency prognostics">
+          <!-- Left (65%): Dedicated Motor Health Score Trend Chart (0-100%) -->
+          <div class="liquid-glass reactive-card chart-card">
+            <div class="chart-header">
+              <div>
+                <h2 class="card-title">Motor Health Degradation Trend (0–100%)</h2>
+                <p class="card-sub">Dedicated longitudinal health score tracking warning (60%) &amp; sudden-death failure (35%) zones.</p>
+              </div>
+              <span id="prog-trend-badge" class="badge badge-normal mono">STABLE</span>
+            </div>
+            <div class="chart-canvas-wrap" style="height:260px;">
+              <canvas id="healthTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right (35%): Fault Frequency & Reliability Breakdown -->
+          <div class="liquid-glass reactive-card panel-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <h2 class="card-title">Fault Frequency &amp; Reliability</h2>
+                <p class="card-sub">Unhealthy event rate across recorded frames.</p>
+              </div>
+              <span id="prog-urgency-chip" class="badge badge-off mono">ROUTINE</span>
+            </div>
+
+            <div class="prog-kpi-row">
+              <div class="prog-stat-box">
+                <div class="prog-stat-label">Avg / Min Health</div>
+                <div id="prog-avg-health" class="prog-stat-val mono">--%</div>
+                <div id="prog-min-health" class="prog-stat-sub mono">Lowest: --%</div>
+              </div>
+              <div class="prog-stat-box">
+                <div class="prog-stat-label">Fault Frequency</div>
+                <div id="prog-fault-rate" class="prog-stat-val mono">0.0%</div>
+                <div id="prog-fault-count" class="prog-stat-sub mono">0 / 0 frames</div>
+              </div>
+            </div>
+
+            <div class="freq-list">
+              <div>
+                <div class="freq-row-top">
+                  <span style="font-weight:600;color:var(--gray-12);">Healthy Operation</span>
+                  <span id="freq-healthy-txt" class="mono" style="color:var(--gray-11);">0 (0%)</span>
+                </div>
+                <div class="score-track"><div id="freq-healthy-bar" class="score-fill normal"></div></div>
+              </div>
+              <div>
+                <div class="freq-row-top">
+                  <span style="font-weight:600;color:var(--gray-12);">Blade Unbalance Events</span>
+                  <span id="freq-unbal-txt" class="mono" style="color:var(--gray-11);">0 (0%)</span>
+                </div>
+                <div class="score-track"><div id="freq-unbal-bar" class="score-fill unbalance"></div></div>
+              </div>
+              <div>
+                <div class="freq-row-top">
+                  <span style="font-weight:600;color:var(--gray-12);">Airflow Obstruction Events</span>
+                  <span id="freq-obstr-txt" class="mono" style="color:var(--gray-11);">0 (0%)</span>
+                </div>
+                <div class="score-track"><div id="freq-obstr-bar" class="score-fill obstruction"></div></div>
+              </div>
+              <div>
+                <div class="freq-row-top">
+                  <span style="font-weight:600;color:var(--gray-12);">Thermal Stress (&ge;45°C)</span>
+                  <span id="freq-therm-txt" class="mono" style="color:var(--gray-11);">0 (0%)</span>
+                </div>
+                <div class="score-track"><div id="freq-therm-bar" class="score-fill unbalance" style="background:#ff6b2b;"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Asymmetric 70/30 Analytics Row: Live Chart + Predictive Maintenance Advisor -->
+        <section class="analytics-split-grid">
+          <div class="liquid-glass chart-card">
+            <div class="chart-header">
+              <div>
+                <h2 class="card-title">Live Multi-Sensor Telemetry Stream</h2>
+                <p class="card-sub">Rolling vibration magnitude (m/s²), AC current (×10 A), and motor temperature (°C).</p>
+              </div>
+              <span id="chart-frame-count" class="kpi-chip mono">0 frames</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="telemetryChart"></canvas>
+            </div>
+          </div>
+
+          <div class="liquid-glass panel-card">
+            <div>
+              <h2 class="card-title">Predictive Maintenance Advisor</h2>
+              <p class="card-sub">Real-time diagnosis &amp; engineering recommendation.</p>
+            </div>
+            <div id="advisor-box" class="advisor-box" style="flex:1;">
+              Fan motor is currently in standby. Switch on the hardware unit or trigger a fault state above to observe live diagnostics.
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray-11);padding-top:6px;border-top:1px solid var(--gray-6);">
+              <span>Node</span>
+              <strong id="sheet-device-id" class="mono" style="color:var(--gray-12);">MOTIVE-ESP32-01</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full-Width Telemetry & Alert History Table -->
+        <section class="liquid-glass table-card" aria-label="Recent telemetry and alert log">
+          <div class="table-toolbar">
+            <div>
+              <h2 class="card-title">Recent Telemetry &amp; Maintenance Events</h2>
+              <p class="card-sub">Persisted in PostgreSQL 16 (Asia/Kuala_Lumpur GMT+8).</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" id="filter-all-btn" class="preset-btn active">All Frames</button>
+              <button type="button" id="filter-alerts-btn" class="preset-btn">Alerts Only</button>
+              <a href="/api/v1/telemetry/export.csv" class="preset-btn">CSV</a>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time (GMT+8)</th>
+                  <th>Node</th>
+                  <th>AI Classification</th>
+                  <th>Health</th>
+                  <th>Conf.</th>
+                  <th>Speed</th>
+                  <th>Vib RMS</th>
+                  <th>Current / Power</th>
+                  <th>Temp</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="telemetry-tbody">
+                <tr>
+                  <td colspan="10" style="text-align:center;padding:28px;color:var(--gray-11);">
+                    Waiting for ESP32 telemetry stream or select a state from the interactive dock above...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="site-footer" style="border-radius:20px;border:1px solid var(--gray-6);">
+          <span>&copy; <span id="year"></span> MOTIVE Edge AI Predictive Maintenance.</span>
+          <div class="footer-links">
+            <a href="/">Live 3D Studio</a>
+            <a href="/history">History</a>
+            <a href="/settings">Node Settings</a>
+            <a href="/privacy">Privacy Policy</a>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/common.js?v=5"></script>
+  <script src="/js/fan3d.js?v=5" defer></script>
+  <script src="/js/dashboard.js?v=5" defer></script>
+</body>
+</html>

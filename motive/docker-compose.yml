@@ -1,0 +1,112 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: motive_db
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Kuala_Lumpur
+      PGTZ: Asia/Kuala_Lumpur
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${DB_PORT:-5470}:5432"
+    volumes:
+      - motive_pgdata:/var/lib/postgresql/data
+    networks:
+      - pwn20wnd-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    container_name: motive_mqtt
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Kuala_Lumpur
+    ports:
+      - "${MQTT_PORT:-1895}:1883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - motive_mqttdata:/mosquitto/data
+    networks:
+      - pwn20wnd-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    build: ./backend
+    container_name: motive_backend
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8860}:8000"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      TZ: Asia/Kuala_Lumpur
+      DATABASE_URL: ${DATABASE_URL}
+      MQTT_BROKER_HOST: ${MQTT_BROKER_HOST:-motive_mqtt}
+      MQTT_BROKER_PORT: ${MQTT_BROKER_PORT:-1883}
+      SECRET_KEY: ${SECRET_KEY}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_HOURS: ${ACCESS_TOKEN_EXPIRE_HOURS:-24}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-motive@mail.flowkraft.xyz}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8861}
+    depends_on:
+      db:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+    networks:
+      - pwn20wnd-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    build: ./frontend
+    container_name: motive_frontend
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Kuala_Lumpur
+    ports:
+      - "${FRONTEND_PORT:-8861}:80"
+    depends_on:
+      - backend
+    networks:
+      - pwn20wnd-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  motive_pgdata:
+  motive_mqttdata:
+
+networks:
+  pwn20wnd-network:
+    external: true

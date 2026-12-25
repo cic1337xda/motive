@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-fan-state="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Privacy Policy — MOTIVE Predictive Maintenance</title>
+  <meta name="description" content="Privacy policy describing how MOTIVE handles operator accounts, HttpOnly authentication cookies, and ESP32 sensor telemetry.">
+  <meta name="theme-color" content="#111113">
+  <link rel="canonical" href="https://motive.flowkraft.xyz/privacy">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css?v=1">
+</head>
+<body class="dark" data-fan-state="normal">
+  <div class="reactive-atmosphere" aria-hidden="true"></div>
+  <div class="standalone-shell">
+    <header class="login-topbar" style="border-bottom:1px solid var(--gray-6);">
+      <a href="/" class="brand-row">
+        <img src="/favicon.svg" alt="MOTIVE brand mark" class="brand-mark">
+        <span>
+          <span class="brand-name">MOTIVE</span>
+          <span class="brand-tag">Privacy &amp; Data Governance</span>
+        </span>
+      </a>
+      <a href="/" class="liquid-btn">Back to Studio</a>
+    </header>
+
+    <main class="standalone-main">
+      <article class="liquid-glass panel-card" style="max-width:740px;width:100%;padding:36px;">
+        <h1 class="page-title" style="font-size:28px;">Privacy Policy</h1>
+        <p class="page-subtitle">Last updated: December 2026 · MOTIVE Edge AI Predictive Maintenance</p>
+
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:1.7;color:var(--gray-11);margin-top:8px;">
+          <p><strong style="color:var(--gray-12);">1. Telemetry Data Collected:</strong> MOTIVE processes strictly non-personal industrial sensor readings emitted by registered ESP32 nodes: 3-axis dynamic acceleration (ADXL345), AC load current and estimated Wattage (SCT-013-010), motor housing temperature (DS18B20), and Edge Impulse classification scores.</p>
+          <p><strong style="color:var(--gray-12);">2. Operator Accounts &amp; Security:</strong> Operator credentials are stored in PostgreSQL 16 using Bcrypt password hashing. Active sessions use signed <span class="mono">HttpOnly</span>, <span class="mono">SameSite=Lax</span> JWT cookies to prevent cross-site scripting token theft. No authentication tokens are stored in browser local storage.</p>
+          <p><strong style="color:var(--gray-12);">3. Email Verification (Resend):</strong> When email OTP verification is enabled, email addresses are used exclusively to deliver single-use 6-digit verification and password recovery codes via <span class="mono">motive@mail.flowkraft.xyz</span>.</p>
+          <p><strong style="color:var(--gray-12);">4. Data Retention &amp; Export:</strong> All telemetry records remain hosted locally on your private server instance and may be exported as CSV at any time.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <span>&copy; <span id="year"></span> MOTIVE Edge AI Predictive Maintenance.</span>
+      <div class="footer-links">
+        <a href="/">Live Studio</a>
+        <a href="/login">Gateway</a>
+        <a href="/privacy">Privacy Policy</a>
+      </div>
+    </footer>
+  </div>
+  <script src="/js/common.js?v=1"></script>
+</body>
+</html>

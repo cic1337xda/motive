@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-fan-state="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Telemetry History — MOTIVE Predictive Maintenance</title>
+  <meta name="description" content="Inspect historical ESP32 vibration, current, temperature, and Edge AI fault alerts recorded by MOTIVE.">
+  <meta name="theme-color" content="#111113">
+  <link rel="canonical" href="https://motive.flowkraft.xyz/history">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css?v=5">
+</head>
+<body class="dark" data-fan-state="normal">
+  <a class="skip-link" href="#main-content">Skip to history</a>
+  <div class="reactive-atmosphere" aria-hidden="true"></div>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Floating Icon-Bubble Header -->
+  <header class="floating-header">
+    <div class="bubble-cluster">
+      <a href="/" class="brand-bubble">
+        <img src="/favicon.svg" alt="MOTIVE brand mark" class="brand-mark">
+        <span class="brand-name" style="font-size:14.5px;">MOTIVE</span>
+      </a>
+    </div>
+
+    <nav class="bubble-cluster" aria-label="Primary navigation">
+      <a href="/" class="nav-bubble" data-tip="Live 3D Studio" aria-label="Live 3D Studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+      </a>
+      <a href="/history" class="nav-bubble active" aria-current="page" data-tip="Telemetry History" aria-label="Telemetry History">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6M6 20V10M18 20V4"></path></svg>
+      </a>
+      <a href="/settings" class="nav-bubble" data-tip="Node Settings" aria-label="Node Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </a>
+      <a href="/privacy" class="nav-bubble" data-tip="Privacy Policy" aria-label="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      </a>
+    </nav>
+
+    <div class="bubble-cluster">
+      <a href="/api/v1/telemetry/export.csv" class="nav-bubble" data-tip="Export CSV" aria-label="Export CSV">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </a>
+      <button type="button" id="theme-toggle-btn" class="nav-bubble" data-tip="Switch Theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+      <span class="bubble-divider" aria-hidden="true"></span>
+      <span id="sidebar-user-avatar" class="user-avatar">A</span>
+      <button type="button" id="sidebar-logout-btn" class="nav-bubble danger" data-tip="Sign Out" aria-label="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="bubble-subpage-main">
+    <div style="display:flex;flex-direction:column;gap:22px;">
+      <section class="page-toolbar">
+        <div>
+          <h1 class="page-title">Telemetry &amp; Alert Archive</h1>
+          <p class="page-subtitle">Full PostgreSQL 16 log of ESP32 inference frames synchronized to Asia/Kuala_Lumpur (GMT+8).</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="hist-all-btn" class="preset-btn active">All Records (200)</button>
+          <button type="button" id="hist-alert-btn" class="preset-btn">Fault Alerts Only</button>
+          <a href="/api/v1/telemetry/export.csv" class="liquid-btn btn-primary" style="height:30px;font-size:12px;">Download CSV</a>
+        </div>
+      </section>
+
+      <section class="liquid-glass table-card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Timestamp (GMT+8)</th>
+                <th>Status</th>
+                <th>Health</th>
+                <th>Confidence</th>
+                <th>Speed</th>
+                <th>Vib RMS / Peak</th>
+                <th>Current / Power</th>
+                <th>Temp</th>
+                <th>Message</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="10" style="text-align:center;padding:30px;color:var(--gray-11);">Loading telemetry archive...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer" style="border-radius:20px;border:1px solid var(--gray-6);">
+      <span>&copy; <span id="year"></span> MOTIVE Edge AI Predictive Maintenance.</span>
+      <div class="footer-links">
+        <a href="/">Live 3D Studio</a>
+        <a href="/settings">Node Settings</a>
+        <a href="/privacy">Privacy Policy</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/js/common.js?v=2"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const user = await MotiveApp.requireAuth();
+      if (!user) return;
+
+      async function load(alertsOnly) {
+        const tbody = document.getElementById("history-tbody");
+        try {
+          const res = await MotiveApp.apiFetch(`/api/v1/telemetry/history?limit=200&alerts_only=${alertsOnly}`);
+          const items = (res.data && res.data.items) || [];
+          if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--gray-11);">No recorded frames found for this filter.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = items.map((r) => {
+            const cls = r.status === "Fault_Unbalance" ? "badge-unbalance" : r.status === "Fault_Obstruction" ? "badge-obstruction" : r.status === "Normal_Running" ? "badge-normal" : "badge-off";
+            const sc = r.scores || {};
+            const pAi = Number(sc.Fault_Unbalance || 0) * 55 + Number(sc.Fault_Obstruction || 0) * 35;
+            const pVib = Math.min(25, Math.max(0, (Number(r.vib_rms || 0) - 1.50) / 5.0) * 25);
+            const pElec = Math.min(15, Math.max(0, (Number(r.current_a || 0) - 0.205) / 0.050) * 15);
+            const pTherm = Math.min(25, Math.max(0, (Number(r.temp_c || 0) - 38.0) / 20.0) * 25);
+            const hScore = Math.round(Math.max(0, Math.min(100, 100 - pAi - pVib - pElec - pTherm)));
+            const hCls = hScore < 60 ? "badge-unbalance" : hScore < 85 ? "badge-obstruction" : "badge-normal";
+            return `<tr>
+              <td class="mono">#${r.id}</td>
+              <td class="mono">${new Date(r.created_at).toLocaleString("en-MY", { hour12: false })}</td>
+              <td><span class="badge ${cls}">${MotiveApp.formatStatusLabel(r.status)}</span></td>
+              <td><span class="badge ${hCls} mono">${hScore}%</span></td>
+              <td class="mono">${(r.confidence * 100).toFixed(1)}%</td>
+              <td class="mono">Speed ${r.speed}</td>
+              <td class="mono">${Number(r.vib_rms).toFixed(2)} / ${Number(r.vib_peak).toFixed(2)} m/s²</td>
+              <td class="mono">${Number(r.current_a).toFixed(3)} A · ${Number(r.power_w).toFixed(1)} W</td>
+              <td class="mono">${Number(r.temp_c).toFixed(1)} °C</td>
+              <td style="color:var(--gray-11);">${r.alert_message || "—"}</td>
+            </tr>`;
+          }).join("");
+        } catch (err) {
+          MotiveApp.showToast(err.message, "error");
+        }
+      }
+
+      document.getElementById("hist-all-btn").addEventListener("click", (e) => {
+        e.target.classList.add("active");
+        document.getElementById("hist-alert-btn").classList.remove("active");
+        load(false);
+      });
+      document.getElementById("hist-alert-btn").addEventListener("click", (e) => {
+        e.target.classList.add("active");
+        document.getElementById("hist-all-btn").classList.remove("active");
+        load(true);
+      });
+
+      load(false);
+    });
+  </script>
+</body>
+</html>

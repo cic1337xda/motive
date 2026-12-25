@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-fan-state="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MOTIVE — Edge AI Motor Diagnostics Gateway</title>
+  <meta name="description" content="Sign in to MOTIVE for real-time ESP32 Edge AI predictive maintenance, 3-axis vibration FFT spectral analysis, and live reactive 3D motor telemetry.">
+  <meta name="theme-color" content="#111113">
+  <link rel="canonical" href="https://motive.flowkraft.xyz/login">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MOTIVE — Edge AI Motor Diagnostics Gateway">
+  <meta property="og:description" content="Real-time ESP32 Edge Impulse vibration, electrical load, and thermal predictive maintenance studio.">
+  <meta property="og:url" content="https://motive.flowkraft.xyz/login">
+  <meta property="og:image" content="https://motive.flowkraft.xyz/favicon.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" defer></script>
+  <link rel="stylesheet" href="/css/style.css?v=3">
+</head>
+<body class="dark" data-fan-state="normal">
+  <a class="skip-link" href="#auth-main">Skip to sign in</a>
+  <div class="reactive-atmosphere" aria-hidden="true"></div>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <div class="login-cinema">
+    <!-- Full-Bleed Real-Time 3D Sculpted Fan Cinema Stage -->
+    <div class="login-backdrop" aria-hidden="true">
+      <div id="login-3d-stage"></div>
+    </div>
+    <div class="login-scrim" aria-hidden="true"></div>
+
+    <!-- Minimal Studio Topbar -->
+    <header class="login-topbar">
+      <a href="/login" class="brand-row">
+        <img src="/favicon.svg" alt="MOTIVE brand mark" class="brand-mark">
+        <span>
+          <span class="brand-name">MOTIVE</span>
+          <span class="brand-tag">Edge AI Motor Diagnostics</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" id="cinema-pause-btn" class="liquid-btn icon-btn" aria-label="Pause 3D fan animation" aria-pressed="false" title="Pause or resume 3D fan">
+          <svg id="cinema-pause-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+        </button>
+
+        <button type="button" id="theme-toggle-btn" class="liquid-btn icon-btn" aria-label="Toggle light and dark theme" title="Switch theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Cinema Grid: Hero Copy Left + Liquid Glass Auth Card Right -->
+    <main id="auth-main" class="login-stage-grid">
+      <section class="login-hero-copy">
+        <h1>Predictive maintenance at the edge.</h1>
+        <p>On-device ESP32 spectral FFT inference classifying blade unbalance and airflow obstruction in 38 ms with live 3D digital twin diagnostics.</p>
+
+        <div class="showcase-metrics" aria-label="Live simulated 3D fan state preview">
+          <div class="kinetic-pill">
+            <span class="kinetic-dot"></span>
+            <strong id="showcase-status">Normal Running</strong>
+          </div>
+          <div class="kinetic-pill">
+            <span>Vibration</span>
+            <strong id="showcase-vib" class="mono">1.18 m/s²</strong>
+          </div>
+          <div class="kinetic-pill">
+            <span>Load</span>
+            <strong id="showcase-curr" class="mono">0.182 A</strong>
+          </div>
+          <div class="kinetic-pill">
+            <span>Temp</span>
+            <strong id="showcase-temp" class="mono">31.4 °C</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="liquid-glass-modal reactive-card auth-card">
+        <!-- 1. SIGN IN VIEW -->
+        <section id="login-view">
+          <h2 class="auth-title">Engineer sign in</h2>
+          <p class="auth-sub">Sign in with your verified email address to monitor bound ESP32 nodes.</p>
+
+          <form id="login-form" class="auth-form">
+            <div class="input-group">
+              <label for="login-identifier" class="input-label">Email address or username</label>
+              <input type="text" id="login-identifier" class="field-input" placeholder="you@domain.com" required autocomplete="email">
+            </div>
+
+            <div class="input-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label for="login-password" class="input-label">Password</label>
+                <button type="button" data-switch-view="forgot" class="auth-link" style="font-size:12px;">Forgot password?</button>
+              </div>
+              <input type="password" id="login-password" class="field-input" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="liquid-btn btn-primary" style="width:100%;height:42px;margin-top:4px;">
+              Sign in to studio
+            </button>
+          </form>
+
+          <div class="auth-switch-row">
+            <span>New to MOTIVE?</span>
+            <button type="button" data-switch-view="register" class="auth-link">Create account</button>
+          </div>
+        </section>
+
+        <!-- 2. REGISTER VIEW -->
+        <section id="register-view" style="display:none;">
+          <h2 class="auth-title">Create operator account</h2>
+          <p class="auth-sub">A 6-digit verification code will be sent to your email via Resend.</p>
+
+          <form id="register-form" class="auth-form">
+            <div class="input-group">
+              <label for="reg-username" class="input-label">Username</label>
+              <input type="text" id="reg-username" class="field-input" placeholder="e.g. apis_engineer" required autocomplete="username">
+            </div>
+            <div class="input-group">
+              <label for="reg-email" class="input-label">Email address</label>
+              <input type="email" id="reg-email" class="field-input" placeholder="you@domain.com" required autocomplete="email">
+            </div>
+            <div class="input-group">
+              <label for="reg-password" class="input-label">Password (8+ chars, upper, lower, digit, symbol)</label>
+              <input type="password" id="reg-password" class="field-input" placeholder="Create a strong password" required autocomplete="new-password">
+            </div>
+            <button type="submit" id="reg-submit-btn" class="liquid-btn btn-primary" style="width:100%;height:42px;">
+              Send verification code
+            </button>
+          </form>
+
+          <div class="auth-switch-row">
+            <span>Already have an account?</span>
+            <button type="button" data-switch-view="login" class="auth-link">Sign in</button>
+          </div>
+        </section>
+
+        <!-- 3. OTP VERIFY VIEW -->
+        <section id="otp-view" style="display:none;">
+          <h2 class="auth-title">Verify email code</h2>
+          <p class="auth-sub">Enter the 6-digit code sent from motive@mail.flowkraft.xyz.</p>
+
+          <form id="otp-form" class="auth-form">
+            <div class="input-group">
+              <label for="otp-email" class="input-label">Registered email</label>
+              <input type="email" id="otp-email" class="field-input" required>
+            </div>
+            <div class="input-group">
+              <label for="otp-code" class="input-label">6-digit code</label>
+              <input type="text" id="otp-code" class="field-input mono" maxlength="6" placeholder="000000" required autocomplete="one-time-code">
+            </div>
+            <button type="submit" class="liquid-btn btn-primary" style="width:100%;height:42px;">
+              Activate account
+            </button>
+          </form>
+
+          <div class="auth-switch-row">
+            <button type="button" data-switch-view="login" class="auth-link">Back to sign in</button>
+          </div>
+        </section>
+
+        <!-- 4. FORGOT PASSWORD VIEW -->
+        <section id="forgot-view" style="display:none;">
+          <h2 class="auth-title">Reset password</h2>
+          <p class="auth-sub">Request a 6-digit recovery code sent to your registered email.</p>
+
+          <form id="forgot-form" class="auth-form">
+            <div class="input-group">
+              <label for="forgot-email" class="input-label">Account email</label>
+              <input type="email" id="forgot-email" class="field-input" placeholder="you@domain.com" required>
+            </div>
+            <button type="submit" class="liquid-btn btn-primary" style="width:100%;height:42px;">
+              Send reset code
+            </button>
+          </form>
+
+          <form id="reset-form" class="auth-form" style="display:none;">
+            <div class="input-group">
+              <label for="reset-code" class="input-label">6-digit reset code</label>
+              <input type="text" id="reset-code" class="field-input mono" maxlength="6" placeholder="000000" required>
+            </div>
+            <div class="input-group">
+              <label for="reset-password" class="input-label">New strong password</label>
+              <input type="password" id="reset-password" class="field-input" placeholder="8+ chars, upper, lower, digit, symbol" required>
+            </div>
+            <button type="submit" class="liquid-btn btn-primary" style="width:100%;height:42px;">
+              Confirm new password
+            </button>
+          </form>
+
+          <div class="auth-switch-row">
+            <button type="button" data-switch-view="login" class="auth-link">Back to sign in</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Edge-Pinned Footer -->
+    <footer class="site-footer">
+      <span>&copy; <span id="year"></span> MOTIVE Edge AI Predictive Maintenance.</span>
+      <div class="footer-links">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/login">Gateway</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/js/common.js?v=3"></script>
+  <script src="/js/fan3d.js?v=3" defer></script>
+  <script src="/js/login.js?v=3" defer></script>
+</body>
+</html>

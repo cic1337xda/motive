@@ -1,0 +1,18 @@
+# MOTIVE — Motor Intelligent Vibration & Electrical Diagnostics
+
+> On-device ESP32 Edge Impulse predictive maintenance platform with reactive 3D fan digital twin telemetry.
+
+## Overview
+MOTIVE monitors AC fan motor health in real time using multi-sensor fusion (ADXL345 3-axis accelerometer @ 100 kHz I2C, SCT-013-010 AC current transformer on ADC1 GPIO 34, and DS18B20 temperature sensor on GPIO 4). An Edge Impulse quantized int8 EON Compiler classifier runs directly on the ESP32 at 84.4 Hz (~38 ms inference, 2.7 KB RAM) to classify:
+- Normal_Off
+- Normal_Running (Speed 1, 2, 3)
+- Fault_Unbalance
+- Fault_Obstruction
+
+## Key Routes
+- `/` — Live Adaptive 3D Motor Health Command Studio
+- `/login` — Full-bleed 3D Fan Cinema Authentication Gateway
+- `/history` — PostgreSQL 16 Telemetry & Predictive Maintenance Alert Archive
+- `/settings` — ESP32 Node & Alert Threshold Configuration
+- `/privacy` — Privacy & Security Policy
+- `/api/v1/health` — Backend & PostgreSQL Healthcheck

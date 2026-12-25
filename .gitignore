@@ -1,0 +1,50 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+.python-version
+
+# Pre-Production, Test Scripts & Sockets
+Pre-production Code/
+test_*.py
+*.sock
+
+# Local / Private Development & Client Deliverable Folders
+esp32-code/
+esp32-code(private)/
+Esp32-code/
+Esp32 Code/
+Docs/
+training data/
+
+# Database & Persistent Storage
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment Variables & Secrets (Keep .env.example)
+.env
+motive/.env
+.env.local
+.env.*.local
+resendapi.txt
+resendapikey.txt
+
+# Session Logs & Work Artifacts
+ocsession.txt
+agysession.txt
+*.log
+
+# Docker, IDE & OS Artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

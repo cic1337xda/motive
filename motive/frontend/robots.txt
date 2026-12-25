@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /privacy
+Disallow: /api/
+Disallow: /ws/
+
+Sitemap: https://motive.flowkraft.xyz/sitemap.xml
